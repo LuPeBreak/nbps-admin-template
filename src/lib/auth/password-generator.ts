@@ -1,4 +1,5 @@
 const SPECIAL_CHARS = "!@#$%&*" as const;
+const MAX_PASSWORD_LENGTH = 128;
 
 /**
  * Gera uma senha aleatória no formato `First.LastDDDD!`:
@@ -28,7 +29,13 @@ export function generatePassword(fullName: string): string {
   const last = capitalize(parts[parts.length - 1]);
   const digits = String(csRandomInt(1000, 10000));
   const special = SPECIAL_CHARS[csRandomInt(0, SPECIAL_CHARS.length)];
-  return `${first}.${last}${digits}${special}`;
+  const suffix = `${digits}${special}`;
+  const password = `${first}.${last}${suffix}`;
+  if (password.length <= MAX_PASSWORD_LENGTH) return password;
+
+  // Reserve the separator and full random suffix within Better Auth's limit.
+  const limit = Math.floor((MAX_PASSWORD_LENGTH - suffix.length - 1) / 2);
+  return `${first.slice(0, limit)}.${last.slice(0, limit)}${suffix}`;
 }
 
 function capitalize(s: string): string {
