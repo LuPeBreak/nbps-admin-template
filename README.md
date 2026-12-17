@@ -28,24 +28,7 @@ The template does not include billing, tenancy, business modules, dynamic role/p
 
 ## Stack
 
-Declared dependency requirements come from [package.json](./package.json); resolved versions below come from the root importer in [pnpm-lock.yaml](./pnpm-lock.yaml). A range such as `^1.6.11` is not the installed version.
-
-| Technology | Declared | Lockfile resolution |
-| --- | --- | --- |
-| Next.js | `16.2.6` | `16.2.6` |
-| React / React DOM | `19.2.4` | `19.2.4` |
-| TypeScript | `^5` | `5.9.3` |
-| Tailwind CSS | `^4` | `4.3.2` |
-| Base UI (`@base-ui/react`) | `^1.4.1` | `1.6.0` |
-| Prisma CLI / client / PostgreSQL adapter | `^7.8.0` | `7.8.0` |
-| Better Auth | `^1.6.11` | `1.6.23` |
-| Zod | `^4.4.3` | `4.4.3` |
-| React Hook Form | `^7.75.0` | `7.81.0` |
-| TanStack React Table | `^8.21.3` | `8.21.3` |
-| nuqs | `^2.8.9` | `2.9.0` |
-| Nodemailer | `^9.0.1` | `9.0.3` |
-| Vitest | `^4.1.10` | `4.1.10` |
-| Biome | `2.2.0` | `2.2.0` |
+The template uses Next.js 16, React 19, TypeScript 5, Tailwind CSS 4, Prisma 7, Better Auth 1.x, and PostgreSQL. See [package.json](./package.json) for the requested ranges and the root importer in [pnpm-lock.yaml](./pnpm-lock.yaml) for exact resolutions. Run `pnpm list --depth 0` after a frozen install to check the versions in your checkout.
 
 UI components live in `src/components/ui/`, following shadcn/ui conventions with the `base-nova` style configured in [components.json](./components.json) and Base UI primitives where applicable. The `shadcn` package is tooling, not a version of the copied component source. Local PostgreSQL uses the `postgres:17-alpine` image in [docker-compose.yml](./docker-compose.yml), separately from the JavaScript lockfile.
 
@@ -53,7 +36,7 @@ UI components live in `src/components/ui/`, following shadcn/ui conventions with
 
 ### 1. Prepare the checkout
 
-You need Git, Docker with Compose (or an existing PostgreSQL database), and a Node.js release compatible with the locked packages. Prisma 7.8 declares `^20.19 || ^22.12 || >=24.0`. The [CI workflow](./.github/workflows/ci.yml) uses Node.js 20 and pnpm `10.30.1`; use that pnpm version to reproduce its install.
+You need Git, Docker with Compose (or an existing PostgreSQL database), Node.js, and pnpm. Use Node.js 24 LTS and pnpm `10.30.1` to match the [CI workflow](./.github/workflows/ci.yml).
 
 Create your own repository with [Use this template](https://github.com/new?template_name=nbps-admin-template&template_owner=LuPeBreak), then clone it. To inspect the original instead:
 
@@ -72,9 +55,9 @@ Copy [.env.example](./.env.example) to `.env` (`cp .env.example .env` in a POSIX
 | `DATABASE_URL` | The example connects to the supplied Compose database on `localhost:5433`, database `nbps_dev`. Change it if using another database. |
 | `BETTER_AUTH_SECRET` | Replace the placeholder with a random secret of at least 32 characters. |
 | `BETTER_AUTH_URL` | Canonical origin and fallback. Keep `http://localhost:3000` locally. With `https://nbps.lupe.dev.br`, auth and welcome links use the current allowed `*.nbps.lupe.dev.br` preview host. Other domains remain exact-host only; see `src/lib/auth/AGENTS.md`. |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Set the initial admin's email and password. Environment validation requires a valid email and a password of at least 8 characters. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Use a valid email and an 8–128 character password. Environment validation checks the minimum length. Better Auth checks the maximum when creating the admin and signing in. |
 | `SMTP_HOST` | Leave empty to start without email delivery. See [Email configuration](#email-configuration) for the exact behavior. |
-| `EMAIL_FROM` | **Remove or comment out the empty `EMAIL_FROM=""` line in the example**, or supply a valid sender email. The current `z.email().optional()` schema accepts an omitted value, but rejects an empty string. |
+| `EMAIL_FROM` | Leave commented out to use the default sender, or supply a valid email address. An empty string fails validation. |
 
 Generate the auth secret locally with Node's built-in crypto module:
 
@@ -103,6 +86,8 @@ pnpm db:seed
 `migrate deploy` applies committed migrations; it does not create a migration. `generate` writes the ignored client to `src/lib/db/generated/`. The URL, schema, migration directory, and Prisma seed command are configured in [prisma.config.ts](./prisma.config.ts).
 
 The [seed](./prisma/seed.ts) creates an admin through Better Auth and marks that new account's email as verified. **If any account already exists with `ADMIN_EMAIL`, the seed exits without changing it.** Changing `ADMIN_PASSWORD` and rerunning the seed does not rotate its password, promote its role, or repair its verification state.
+
+When upgrading an existing project to Better Auth 1.7, check that password recovery works before rollout. Users whose passwords exceed the default 128-character limit need a reset to sign in.
 
 When intentionally changing the schema in a derived project, use `pnpm exec prisma migrate dev --name <descriptive_name>` against a development database to create and apply a new migration, then regenerate the client. This is separate from installing the existing template. See the [database guide](./src/lib/db/AGENTS.md).
 
@@ -271,14 +256,15 @@ git diff --check
 
 `pnpm test:watch` is available for focused work. `pnpm lint` is a read-only Biome check; `pnpm format` and `pnpm check` rewrite selected files and are fixers, not verification commands. Inspect their diff if you intentionally use them. `pnpm build` creates ignored output and can execute environment-dependent code.
 
-The Vitest suite uses the Node environment and covers permission semantics with the native role engine, authorization/session contracts with mocked boundaries, auth plugin wiring, Proxy routing, Zod inputs, action helpers, URL parser/search limits, pagination calculations, user utilities, and a targeted server-rendered create-button check. It is not a complete browser, database integration, SMTP, or E2E suite; passing it is not a coverage percentage or proof that every flow works.
+The Vitest suite uses Node and jsdom. It covers permissions, session checks, auth URLs, Proxy routing, validation, table state, user dialogs, email rendering, and local JSON transport. Database integration, browser behavior, and real mail delivery need separate checks.
+
+After a dependency update, run `pnpm audit` for the full lockfile and `pnpm audit --prod` for production dependencies. Review any overrides in [pnpm-workspace.yaml](./pnpm-workspace.yaml) when upgrading their parent packages.
 
 [CI](./.github/workflows/ci.yml) installs with the frozen lockfile, generates Prisma, and runs tests, lint, typecheck, and build for pushes and PRs targeting `main` or `development`. It does not provision PostgreSQL, apply migrations, seed an admin, or validate live mail delivery. Add behavior-specific tests and focused manual checks as each derived product grows.
 
 ## Known limitations
 
 - The dashboard/sidebar mobile experience still needs work. Light/dark styles and responsive components do not amount to a complete accessibility or device audit.
-- Certain mutations may leave a stale table row until the view is refreshed. Recheck invalidation and refresh behavior when extending those flows.
 - Browser Back can show a cached protected-page snapshot after logout; direct access and reload remain protected. A browser snapshot is separate from authorization for a fresh server request.
 - There is no signup screen. Email/password signup is not explicitly disabled in the Better Auth configuration; missing UI does not imply the native endpoint is blocked. Decide the registration policy for a derived product.
 - `/verify-email-success` is a presentation page. A complete verification-email sending and enforcement journey is not configured. The seed's verified admin is not evidence of that journey.

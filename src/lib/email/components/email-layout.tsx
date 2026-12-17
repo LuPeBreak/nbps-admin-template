@@ -7,7 +7,7 @@ import {
   Preview,
   Section,
   Text,
-} from "@react-email/components";
+} from "react-email";
 import { EMAIL_LAYOUT_WIDTH, EMAIL_TOKENS } from "../design-tokens";
 
 interface EmailLayoutProps {

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
+// These assertions inspect calls made once at module initialization.
+vi.setConfig({ clearMocks: false });
+
 const mocks = vi.hoisted(() => ({
   adminClient: vi.fn((options: unknown) => ({ options })),
   betterAuth: vi.fn((options: unknown) => ({ options })),

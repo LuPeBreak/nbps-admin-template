@@ -8,7 +8,7 @@ import {
 } from "@/components/data-table/data-table-base-search-params";
 import { DATA_TABLE_MAX_SEARCH_LENGTH } from "@/components/data-table/data-table-constants";
 
-export { pageParser, pageSizeParser, searchParser, orderByParser, orderParser };
+export { orderByParser, orderParser, pageParser, pageSizeParser, searchParser };
 
 const USER_ROLES = ["admin", "user"] as const;
 

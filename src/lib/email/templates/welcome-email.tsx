@@ -1,5 +1,5 @@
-import { Heading, Section, Text } from "@react-email/components";
 import { createElement } from "react";
+import { Heading, Section, Text } from "react-email";
 import { EmailButton } from "../components/email-button";
 import { EmailLayout } from "../components/email-layout";
 import { EMAIL_TOKENS } from "../design-tokens";

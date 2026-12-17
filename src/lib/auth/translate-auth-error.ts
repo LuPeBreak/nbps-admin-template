@@ -6,6 +6,7 @@ const CODE_TRANSLATIONS: Record<string, string> = {
   USER_ALREADY_EXISTS: "Este email já está cadastrado.",
   INVALID_EMAIL: "Email inválido.",
   INVALID_PASSWORD: "A senha atual está incorreta.",
+  PASSWORD_TOO_LONG: "A senha deve ter no máximo 128 caracteres.",
   INVALID_EMAIL_OR_PASSWORD: "Email ou senha incorretos.",
   TOO_MANY_REQUESTS: "Muitas tentativas. Tente novamente em alguns minutos.",
   SESSION_EXPIRED: "Sessão expirada. Faça login novamente.",

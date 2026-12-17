@@ -16,14 +16,6 @@ export interface SendEmailResult {
 let cached: Transporter | null = null;
 let cachedKind: "console" | "smtp" | null = null;
 
-/**
- * Resolve o `from` do envelope:
- * - `EMAIL_FROM` explicit (precedência)
- * - em modo `smtp`: fallback p/ `SMTP_USER` (provider costuma aceitar)
- * - caso contrário (console/smtp sem user): `no-reply@localhost`
- *
- * Em `console` mode, o `from` só aparece no JSON logado — sem valor operacional.
- */
 function resolveFrom(): string {
   if (env.EMAIL_FROM) return env.EMAIL_FROM;
   if (env.SMTP_HOST && env.SMTP_USER) return env.SMTP_USER;
@@ -56,9 +48,7 @@ function getTransport(): {
     if (env.SMTP_USER && !env.SMTP_PASSWORD) {
       throw new Error("emails: SMTP_USER definido exige SMTP_PASSWORD.");
     }
-    // `secure` omitido: nodemailer auto-deriva (true quando port === 465,
-    // false caso contrário). Veja node_modules/nodemailer/lib/smtp-connection/index.js
-    // (ême port defaults: 587 sem SSL / 465 com SSL).
+    // Nodemailer selects implicit TLS on port 465 and negotiates STARTTLS when available on other ports.
     cached = nodemailer.createTransport({
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
