@@ -6,7 +6,7 @@ Transactional email delivery via **Nodemailer** (SMTP) + **React Email** templat
 
 ## 💎 Golden Rules
 
-- **Fallback Console Mode**: Dev → leave `SMTP_HOST` empty (logs emails to stdout as JSON). Production → populate for real SMTP.
+- **Fallback Console Mode**: An empty `SMTP_HOST` selects JSON transport without delivery. Only recipient, subject, and message ID are logged outside production. Never log bodies, credentials, or reset links.
 - **Use EmailLayout**: Custom templates must wrap inside `EmailLayout`. Preserves typography, header/footer styling, responsive widths.
 - **Use render*Email Helpers**: Every template exports `render<Name>Email(props)` → `{ html, text }`.
 - **Delivery Limitation**: Validate recipient syntax before calling the mailer. A successful `sendEmail` result means the transport accepted the message; it does not prove that the mailbox exists or that delivery succeeded. Monitor asynchronous bounces through the email provider when required.
@@ -17,7 +17,7 @@ Transactional email delivery via **Nodemailer** (SMTP) + **React Email** templat
 ## 📂 File Structure
 
 - `mailer.ts` — Nodemailer SMTP transport + `sendEmail` helper.
-- `render.ts` — React Email renderer wrapper → `{ html, text }` using `@react-email/render`.
+- `render.ts` — React Email renderer wrapper → `{ html, text }`. Import both the renderer and template components from `react-email`.
 - `design-tokens.ts` — Shared color palette + padding for emails.
 - `components/` — Low-level wrapper components (layout container, action buttons).
 - `templates/` — Transactional email templates (e.g. `welcome-email.tsx`, `reset-password-email.tsx`).
@@ -87,7 +87,7 @@ await sendEmail({
 
 ## 💻 Environment Variables Configuration
 
-- `SMTP_HOST` — SMTP host (e.g. `smtp.provider.com`). Empty in dev → log to stdout.
+- `SMTP_HOST` — SMTP host (e.g. `smtp.provider.com`). Leave empty for JSON transport.
 - `SMTP_PORT` — SMTP port (e.g., `587` STARTTLS, `465` SSL).
 - `SMTP_USER` — SMTP auth user.
 - `SMTP_PASSWORD` — SMTP password or app token.
