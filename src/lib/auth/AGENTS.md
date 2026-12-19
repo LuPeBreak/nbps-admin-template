@@ -24,6 +24,12 @@ Configures Better Auth (Admin plugin, Prisma adapter, RBAC) + utilities to secur
 - `translate-auth-error.ts` — Translate Better Auth string errors to Portuguese.
 - `password-generator.ts` — Random passwords for new users.
 
+### Account creation and rate limits
+
+- Keep email/password sign-in and recovery enabled. `emailAndPassword.disableSignUp` controls public email registration independently of the Admin plugin. Use `authClient.admin.createUser` for dashboard creation and reserve headerless `auth.api.createUser` for trusted infrastructure such as the seed.
+- The HTTP handler counts requests per client IP and path, including successful requests. Direct server calls to `auth.api` skip this limiter. Keep the native route defaults unless the product needs an override. Use [`rateLimit.customRules`](https://better-auth.com/docs/concepts/rate-limit) with paths such as `/sign-in/email` relative to the auth base path. `rateLimit.rules` is ignored.
+- In-memory counters are local to each instance. Use shared storage if the deployment needs a single quota across replicas. Run `pnpm test src/lib/auth/auth-policy.test.ts` to exercise the HTTP handler with isolated users.
+
 ---
 
 ## 🌐 Proxy Pattern & Config (`src/proxy.ts`)
@@ -85,7 +91,7 @@ Modify `src/lib/auth/permissions.ts`:
 
 ## 🛡️ Cloudflare IPs & Trusted Proxies
 
-Better Auth resolves client IP via `X-Forwarded-For`. Behind reverse proxies (Cloudflare, Coolify), configure `trustedProxies` in `auth.tsx` so rate-limiting not aggregated under single proxy IP.
+Better Auth reads `X-Forwarded-For`. Ensure the proxy controls that header and configure `trustedProxies` in `auth.tsx` for the actual proxy chain. Clients sharing an address share a quota. In production, requests without a resolvable client address share a fallback counter per path.
 
 Example in `src/lib/auth/auth.tsx`:
 ```typescript
