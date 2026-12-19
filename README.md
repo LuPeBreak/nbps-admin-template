@@ -101,6 +101,14 @@ Open [the local Home](http://localhost:3000), then [sign in](http://localhost:30
 
 For a local production build, run `pnpm build` followed by `pnpm start`. This does not apply migrations or configure a deployment. The public Home can be replaced by a derived project's own presentation.
 
+## Account creation and request limits
+
+The seed creates the first admin. Admins can then create accounts from the dashboard. Public email/password signup is disabled on the server. Existing users can still sign in and reset their passwords.
+
+To allow self-registration, set `emailAndPassword.disableSignUp` to `false` in [auth.tsx](./src/lib/auth/auth.tsx) and update the [signup test](./src/lib/auth/auth-policy.test.ts) for your policy. This opens the native endpoint immediately. The template has no signup screen.
+
+Better Auth limits HTTP requests by client IP and path. NBPS keeps a general limit of 100 requests per 60 seconds and uses Better Auth's stricter defaults for sensitive routes. Counters live in memory per instance. Check [proxy settings and rate limits](./src/lib/auth/AGENTS.md#account-creation-and-rate-limits) when deploying behind a proxy or scaling to multiple instances.
+
 ## Email configuration
 
 Behavior is defined by [src/lib/email/mailer.ts](./src/lib/email/mailer.ts):
@@ -266,7 +274,6 @@ After a dependency update, run `pnpm audit` for the full lockfile and `pnpm audi
 
 - The dashboard/sidebar mobile experience still needs work. Light/dark styles and responsive components do not amount to a complete accessibility or device audit.
 - Browser Back can show a cached protected-page snapshot after logout; direct access and reload remain protected. A browser snapshot is separate from authorization for a fresh server request.
-- There is no signup screen. Email/password signup is not explicitly disabled in the Better Auth configuration; missing UI does not imply the native endpoint is blocked. Decide the registration policy for a derived product.
 - `/verify-email-success` is a presentation page. A complete verification-email sending and enforcement journey is not configured. The seed's verified admin is not evidence of that journey.
 - Roles are statically configured, and billing, tenancy, business workflows, and a full E2E/browser suite remain outside this baseline. Review authentication policy, infrastructure, delivery, and operational requirements for your deployment.
 

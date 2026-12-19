@@ -46,6 +46,7 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
+    disableSignUp: true,
     sendResetPassword: async ({ user, url }) => {
       const { html, text } = await renderEmail(
         <ResetPasswordEmail
@@ -66,12 +67,6 @@ export const auth = betterAuth({
     enabled: true,
     window: 60,
     max: 100,
-    rules: {
-      signIn: { window: 60, max: 5 },
-      "sign-up": { window: 60, max: 5 },
-      "reset-password": { window: 60, max: 3 },
-      "request-password-reset": { window: 60, max: 3 },
-    },
   },
   plugins: [
     admin({
