@@ -26,7 +26,7 @@ export function ImpersonationBanner() {
     <output
       aria-live="polite"
       className={cn(
-        "sticky top-14 z-30 flex items-center justify-between gap-3 border-b border-warning/30 max-md:flex-wrap max-md:gap-2 max-md:py-2 md:top-0 md:h-10",
+        "sticky top-14 z-30 flex items-center justify-between gap-3 border-b border-warning/30 max-md:portrait:flex-wrap max-md:gap-2 max-md:py-2 md:top-0 md:h-10",
         "bg-warning px-4 text-sm font-medium text-warning-foreground shadow-sm",
         "animate-in slide-in-from-top-2 fade-in duration-300",
       )}
