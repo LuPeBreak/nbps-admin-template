@@ -87,7 +87,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
                 {getInitials(name)}
               </AvatarFallback>
             </Avatar>
-            <div className="text-center sm:text-left">
+            <div className="min-w-0 max-w-full text-center wrap-anywhere sm:text-left">
               <h2 className="text-xl font-bold">{name}</h2>
               <p className="text-sm text-muted-foreground">{email}</p>
               <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs text-muted-foreground">

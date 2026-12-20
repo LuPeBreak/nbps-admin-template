@@ -2,9 +2,10 @@
 
 import { createContext, type ReactNode, useContext, useState } from "react";
 
-const SidebarContext = createContext<{
+export const SidebarContext = createContext<{
   collapsed: boolean;
   toggle: () => void;
+  onNavigate?: () => void;
 }>({ collapsed: false, toggle: () => {} });
 
 export function useSidebar() {

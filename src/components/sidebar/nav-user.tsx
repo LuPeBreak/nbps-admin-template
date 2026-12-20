@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Moon, Sun, UserCog } from "lucide-react";
+import { ChevronsUpDown, LogOut, Moon, Sun, UserCog } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
@@ -23,7 +23,7 @@ interface NavUserProps {
 }
 
 export function NavUser({ name, email }: NavUserProps) {
-  const { collapsed } = useSidebar();
+  const { collapsed, onNavigate } = useSidebar();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const { setTheme, resolvedTheme } = useTheme();
@@ -37,9 +37,7 @@ export function NavUser({ name, email }: NavUserProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={cn(
-          "flex w-full items-center gap-3 rounded-lg p-1.5 text-left outline-none transition-colors hover:bg-muted motion-reduce:transition-none",
-        )}
+        className="flex w-full items-center gap-3 rounded-lg p-1.5 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none max-md:p-3"
         aria-label={collapsed ? `Abrir menu de ${name}` : undefined}
         title={collapsed ? name : undefined}
       >
@@ -54,17 +52,31 @@ export function NavUser({ name, email }: NavUserProps) {
             collapsed ? "pointer-events-none max-w-0 opacity-0" : "opacity-100",
           )}
         >
-          <p className="truncate text-xs font-medium">{name}</p>
-          <p className="truncate text-[10px] text-muted-foreground">{email}</p>
+          <p className="truncate text-xs font-medium max-md:text-sm">{name}</p>
+          <p className="truncate text-[10px] text-muted-foreground max-md:text-xs">
+            {email}
+          </p>
         </div>
+        <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground md:hidden" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side="top" className="w-48">
+      <DropdownMenuContent
+        align="start"
+        side="top"
+        className="w-48 max-md:w-60 max-md:font-(family-name:--font-geist-sans) max-md:[&_[role=menuitem]]:min-h-11"
+      >
         <div className="px-2 py-1.5">
-          <p className="text-xs font-medium truncate">{name}</p>
-          <p className="truncate text-[10px] text-muted-foreground">{email}</p>
+          <p className="truncate text-xs font-medium max-md:text-sm">{name}</p>
+          <p className="truncate text-[10px] text-muted-foreground max-md:text-xs">
+            {email}
+          </p>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
+        <DropdownMenuItem
+          onClick={() => {
+            onNavigate?.();
+            router.push("/dashboard/profile");
+          }}
+        >
           <UserCog className="mr-2 h-4 w-4" />
           Perfil
         </DropdownMenuItem>
