@@ -20,12 +20,9 @@ export default async function DashboardLayout({
           email={session.user.email}
         />
 
-        <div
-          className="flex min-w-0 flex-1 flex-col transition-[padding-left] duration-200 ease-linear motion-reduce:transition-none"
-          style={{ paddingLeft: "var(--sidebar-width)" }}
-        >
+        <div className="flex min-w-0 flex-1 flex-col md:pl-(--sidebar-width) md:transition-[padding-left] md:duration-200 md:ease-linear motion-reduce:transition-none">
           <ImpersonationBanner />
-          <main className="p-6">{children}</main>
+          <main className="p-4 md:p-6">{children}</main>
         </div>
       </DashboardShell>
     </SidebarProvider>

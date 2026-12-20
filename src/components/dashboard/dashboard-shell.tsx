@@ -8,7 +8,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="flex min-h-screen bg-background group/shell"
+      className="group/shell flex min-h-dvh bg-background max-md:flex-col max-md:font-(family-name:--font-geist-sans)"
       data-collapsed={collapsed}
       style={
         {

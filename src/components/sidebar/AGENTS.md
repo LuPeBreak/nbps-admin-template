@@ -9,15 +9,16 @@ Main dashboard navigation. Filters links in the Server Component using the valid
 - **User Management**: The users destination requires `{ user: ["list"] }`, matching its page and query action. There is no separate menu permission catalog or universal `list` requirement for links.
 - **Server Authority**: Navigation filtering is UX. Destination pages and server operations must enforce their own authorization, including contextual domain rules where needed.
 - **Stable Inputs**: Receive the validated role from the protected layout; keep filtering server-side and delegate interactive rendering to the existing Client Components.
-- **Responsive Navigation**: Toggle collapse state via the client-side provider context.
+- **Responsive Navigation**: Below Tailwind `md` (48rem), the mobile header opens a modal drawer. Reuse the same server-filtered navigation in both layouts. The drawer always shows labels and closes on navigation or a switch to desktop. Keep desktop collapse state independent and match the drawer's media query to the CSS breakpoint.
 
 ## Files
 
-- `dashboard-sidebar.tsx` (server) — Filters links and renders the sidebar shell.
+- `dashboard-sidebar.tsx` (server) — Filters links and composes shared navigation and account controls.
 - `sidebar-config.ts` (shared) — Link configuration and optional capability requirements.
-- `sidebar-provider.tsx` (client) — Collapse state context.
+- `sidebar-provider.tsx` (client) — Desktop collapse state and shared navigation context.
+- `responsive-sidebar.tsx` (client) — Desktop sidebar, mobile header and Base UI dialog. Unmount the inactive layout after hydration so portaled menus close on resize.
 - `sidebar-link.tsx` (client) — Active link rendering and collapsed tooltip.
-- `sidebar-toggle.tsx` (client) — Collapse button and resize handling.
+- `sidebar-toggle.tsx` (client) — Desktop collapse button.
 - `nav-user.tsx` (client) — Profile settings and sign-out dropdown.
 
 ## Adding a Link

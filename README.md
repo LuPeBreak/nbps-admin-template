@@ -20,7 +20,7 @@ The public Home, captured from a local production build. Derived projects can re
 | User administration | Paginated user list, account creation, name/role editing, ban/unban, and deletion with additional server-side domain restrictions. Roles are the configured `admin` and `user` values. |
 | Profile | Update the current user's name and password through native Better Auth methods. |
 | Tables | Server-side search, filtering, sorting, pagination, URL state, and column visibility controls. |
-| UI | Public Home, dashboard shell, forms and dialogs, semantic theme tokens, and light/dark theme support. Application and email copy is Portuguese (PT-BR). |
+| UI | Public Home, dashboard with a mobile navigation drawer and collapsible desktop sidebar, forms and dialogs, semantic theme tokens, and light/dark theme support. Application and email copy is Portuguese (PT-BR). |
 | Email | React Email templates for welcome and password reset messages, with SMTP or a local JSON transport. |
 | Development | TypeScript, Zod, React Hook Form, Vitest, Biome, CI, and module-specific agent instructions. |
 
@@ -272,7 +272,7 @@ After a dependency update, run `pnpm audit` for the full lockfile and `pnpm audi
 
 ## Known limitations
 
-- The dashboard/sidebar mobile experience still needs work. Light/dark styles and responsive components do not amount to a complete accessibility or device audit.
+- Wide tables scroll horizontally inside their container on small screens. Test your own columns, navigation links, and content on the devices and assistive technologies you support.
 - Browser Back can show a cached protected-page snapshot after logout; direct access and reload remain protected. A browser snapshot is separate from authorization for a fresh server request.
 - `/verify-email-success` is a presentation page. A complete verification-email sending and enforcement journey is not configured. The seed's verified admin is not evidence of that journey.
 - Roles are statically configured, and billing, tenancy, business workflows, and a full E2E/browser suite remain outside this baseline. Review authentication policy, infrastructure, delivery, and operational requirements for your deployment.
