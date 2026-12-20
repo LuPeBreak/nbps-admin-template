@@ -33,7 +33,7 @@ export function ImpersonationBanner() {
     >
       <div className="flex min-w-0 items-center gap-2">
         <Shield className="h-4 w-4 shrink-0" aria-hidden />
-        <span className="wrap-anywhere md:truncate">
+        <span className="wrap-anywhere max-md:line-clamp-2 md:truncate">
           Você está representando{" "}
           <strong className="font-semibold">{session.user.name}</strong>
         </span>
