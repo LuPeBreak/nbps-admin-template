@@ -189,6 +189,8 @@ const session = await requireSession({ user: ["list"] });
 
 `requireSession()` requires a valid session and role without adding a capability requirement. Missing sessions redirect to `/sign-in`, invalid roles to public `/`, and valid roles lacking a capability to `/dashboard`. Home stays public, including when a session exists; it is the safe destination for invalid roles.
 
+After Better Auth confirms sign-out, [the shared sign-out helper](./src/components/auth/sign-out.ts) replaces the current document with `/sign-in`. If the browser restores an older dashboard document from its back/forward cache, [DashboardShell](./src/components/dashboard/dashboard-shell.tsx) keeps it hidden until a reload checks the session again. This can reset unsaved form edits on restoration. Ordinary client-side navigation within the dashboard stays unchanged.
+
 For custom actions, `protectedAction(requirement, callback)` fetches the session once, validates role and capabilities, and invokes **`callback(session, ...originalArgs)`**. The client supplies only the original action arguments, never the trusted session or permission requirement.
 
 The concrete reference is [deleteUserAction](./src/actions/delete-user.action.ts): its callback receives `(session, input: unknown)`, validates `input` with `DeleteUserSchema`, rejects self-deletion using `session.user.id`, reads the target on the server, rejects admin-account deletion, then invokes Better Auth's removal API. Reuse this complete pattern when adding domain restrictions.
@@ -273,7 +275,6 @@ After a dependency update, run `pnpm audit` for the full lockfile and `pnpm audi
 ## Known limitations
 
 - Wide tables scroll horizontally inside their container on small screens. Test your own columns, navigation links, and content on the devices and assistive technologies you support.
-- Browser Back can show a cached protected-page snapshot after logout; direct access and reload remain protected. A browser snapshot is separate from authorization for a fresh server request.
 - `/verify-email-success` is a presentation page. A complete verification-email sending and enforcement journey is not configured. The seed's verified admin is not evidence of that journey.
 - Roles are statically configured, and billing, tenancy, business workflows, and a full E2E/browser suite remain outside this baseline. Review authentication policy, infrastructure, delivery, and operational requirements for your deployment.
 

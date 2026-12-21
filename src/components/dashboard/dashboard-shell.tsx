@@ -1,10 +1,29 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useSidebar } from "@/components/sidebar/sidebar-provider";
 
 export function DashboardShell({ children }: { children: ReactNode }) {
   const { collapsed } = useSidebar();
+
+  useEffect(() => {
+    // Hide the whole document, including portaled menus, before a bfcache
+    // snapshot. Let the server check the current session before showing it again.
+    function onPageHide(event: PageTransitionEvent) {
+      if (event.persisted) document.body.hidden = true;
+    }
+
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
 
   return (
     <div
