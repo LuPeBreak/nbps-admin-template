@@ -4,6 +4,7 @@ import { ChevronsUpDown, LogOut, Moon, Sun, UserCog } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { signOutAndRedirect } from "@/components/auth/sign-out";
 import { useSidebar } from "@/components/sidebar/sidebar-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -13,7 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { signOut } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { getInitials } from "@/lib/utils/get-initials";
 
@@ -94,13 +94,7 @@ export function NavUser({ name, email }: NavUserProps) {
           )}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onClick={async () => {
-            await signOut();
-            router.push("/sign-in");
-          }}
-        >
+        <DropdownMenuItem variant="destructive" onClick={signOutAndRedirect}>
           <LogOut className="mr-2 h-4 w-4" />
           Sair
         </DropdownMenuItem>

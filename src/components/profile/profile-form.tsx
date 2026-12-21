@@ -3,9 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Shield, UserCog } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useRef } from "react";
+import { useId } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { signOutAndRedirect } from "@/components/auth/sign-out";
 import { PasswordInput } from "@/components/password-input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { signOut } from "@/lib/auth";
 import { authClient } from "@/lib/auth/auth-client";
 import { translateAuthError } from "@/lib/auth/translate-auth-error";
 import { getInitials } from "@/lib/utils/get-initials";
@@ -31,7 +31,6 @@ import {
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
   const router = useRouter();
-  const redirectRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const nameFormId = useId();
   const passFormId = useId();
 
@@ -70,11 +69,9 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
       toast.error(translateAuthError(error));
       return;
     }
+    passForm.reset();
     toast.success("Senha alterada com sucesso. Redirecionando para login...");
-    redirectRef.current = setTimeout(async () => {
-      await signOut();
-      router.push("/sign-in");
-    }, 2000);
+    setTimeout(signOutAndRedirect, 2000);
   }
 
   return (

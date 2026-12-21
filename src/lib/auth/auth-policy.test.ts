@@ -50,11 +50,12 @@ function post(
   );
 }
 
-async function signIn(email: string) {
-  const response = await post("/sign-in/email", {
-    email,
-    password: member.password,
-  });
+async function signIn(email: string, ip = "192.0.2.1") {
+  const response = await post(
+    "/sign-in/email",
+    { email, password: member.password },
+    { "x-forwarded-for": ip },
+  );
   expect(response.status).toBe(200);
   const cookie = response.headers
     .getSetCookie()
@@ -62,6 +63,18 @@ async function signIn(email: string) {
     .join("; ");
   return { cookie };
 }
+
+it("rejects the previous session cookie after signing out", async () => {
+  await auth.api.createUser({ body: member });
+  const sessionHeaders = await signIn(member.email, "192.0.2.4");
+  const headers = new Headers(sessionHeaders);
+  expect(await auth.api.getSession({ headers })).toBeTruthy();
+
+  const response = await post("/sign-out", {}, sessionHeaders);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ success: true });
+  expect(await auth.api.getSession({ headers })).toBeNull();
+});
 
 it("rejects public email signup without creating an account or session", async () => {
   const response = await post("/sign-up/email", member);
