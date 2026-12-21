@@ -69,6 +69,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
       toast.error(translateAuthError(error));
       return;
     }
+    passForm.reset();
     toast.success("Senha alterada com sucesso. Redirecionando para login...");
     setTimeout(signOutAndRedirect, 2000);
   }
